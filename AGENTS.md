@@ -10,3 +10,6 @@
 - Centralizar tokens visuales en `frontend/src/tokens.css`. Los diálogos deben usar el elemento modal nativo, tener nombre accesible y restaurar el foco al cerrarse.
 - Incorporar pruebas apropiadas y ejecutar lint y build de las aplicaciones afectadas. Documentar comandos y decisiones en README.md.
 - No implementar autenticación ficticia ni presentar datos de demostración como reales. No crear modelos de negocio sin una decisión explícita de diseño.
+- Verificar permisos actuales y estado del usuario en cada solicitud; proteger las operaciones de roles frente a escalamiento y al último administrador. Los módulos futuros deben imponer la propiedad de cada recurso en el servidor.
+- Conservar la rotación y revocación de sesiones, cookies seguras y comprobación de origen en rutas que emplean cookies. No registrar ni devolver contraseñas, hashes o tokens de sesión.
+- Ejecutar pruebas destructivas exclusivamente en una base aislada; nunca usar `migrate reset` ni eliminar volúmenes de desarrollo.

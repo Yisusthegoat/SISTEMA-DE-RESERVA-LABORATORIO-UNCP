@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { authenticate, requirePermission, requireRole } from '../../middlewares/authenticate.js';
+import * as controller from './roles.controller.js';
+export const rolesRouter = Router();
+rolesRouter.use(authenticate);
+rolesRouter.get('/', requirePermission('roles.read'), controller.list);
+rolesRouter.get('/:id', requirePermission('roles.read'), controller.get);
+rolesRouter.post('/', requireRole('ADMIN'), requirePermission('roles.manage'), controller.create);
+rolesRouter.patch('/:id', requireRole('ADMIN'), requirePermission('roles.manage'), controller.update);
+rolesRouter.put('/:id/permissions', requireRole('ADMIN'), requirePermission('permissions.manage'), controller.permissions);

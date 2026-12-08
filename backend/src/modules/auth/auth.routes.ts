@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { authenticate, requireTrustedOrigin } from '../../middlewares/authenticate.js';
+import * as controller from './auth.controller.js';
+export const authRouter = Router();
+authRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: { message: 'Demasiadas solicitudes' } }));
+authRouter.post('/login', requireTrustedOrigin, controller.login);
+authRouter.post('/refresh', requireTrustedOrigin, controller.refresh);
+authRouter.post('/logout', requireTrustedOrigin, controller.logout);
+authRouter.get('/me', authenticate, controller.me);
+authRouter.post('/change-password', requireTrustedOrigin, authenticate, controller.changePassword);

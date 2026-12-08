@@ -1,0 +1,11 @@
+import { z } from 'zod';
+const uuid = z.uuid();
+const email = z.string().trim().toLowerCase().email().max(254);
+const name = z.string().trim().min(1).max(100);
+const studentCode = z.string().trim().min(1).max(50);
+export const idSchema = uuid;
+export const listUsersSchema = z.object({ search: z.string().max(100).default(''), isActive: z.enum(['true','false']).optional(), page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(20) }).strict();
+export const createUserSchema = z.object({ firstName: name, lastName: name, email, studentCode: studentCode.optional(), password: z.string().min(12).max(128) }).strict();
+export const updateUserSchema = z.object({ firstName: name.optional(), lastName: name.optional(), email: email.optional(), studentCode: studentCode.nullable().optional() }).strict().refine(v => Object.keys(v).length > 0);
+export const statusSchema = z.object({ isActive: z.boolean() }).strict();
+export const assignRolesSchema = z.object({ roleIds: z.array(uuid).min(1).max(30).refine(a => new Set(a).size === a.length) }).strict();
