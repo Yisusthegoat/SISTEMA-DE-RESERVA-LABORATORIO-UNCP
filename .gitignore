@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.cache/
+tmp/
+frontend/src/generated/
+backend/src/generated/
