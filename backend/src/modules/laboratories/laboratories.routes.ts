@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { authenticate, requirePermission } from '../../middlewares/authenticate.js';
+import * as controller from './laboratories.controller.js';
+export const laboratoriesRouter = Router();
+laboratoriesRouter.use(authenticate);
+laboratoriesRouter.get('/', requirePermission('laboratories.read'), controller.list);
+laboratoriesRouter.get('/:id/availability', requirePermission('laboratories.read'), controller.availability);
+laboratoriesRouter.post('/', requirePermission('laboratories.manage'), controller.create);
+laboratoriesRouter.patch('/:id', requirePermission('laboratories.manage'), controller.update);
+laboratoriesRouter.put('/:id/schedules', requirePermission('laboratories.manage'), controller.schedules);

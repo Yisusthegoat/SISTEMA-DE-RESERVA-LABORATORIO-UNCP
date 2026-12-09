@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { authenticate, requirePermission } from '../../middlewares/authenticate.js';
+import * as controller from './reservations.controller.js';
+export const reservationsRouter = Router();
+reservationsRouter.use(authenticate);
+reservationsRouter.get('/', controller.list);
+reservationsRouter.post('/', requirePermission('reservations.create'), controller.create);
+reservationsRouter.post('/:id/approve', requirePermission('reservations.approve'), controller.transition('approve'));
+reservationsRouter.post('/:id/reject', requirePermission('reservations.reject'), controller.transition('reject'));
+reservationsRouter.post('/:id/cancel', requirePermission('reservations.cancel_own'), controller.transition('cancel'));
+reservationsRouter.post('/:id/finish', requirePermission('reservations.approve'), controller.transition('finish'));
