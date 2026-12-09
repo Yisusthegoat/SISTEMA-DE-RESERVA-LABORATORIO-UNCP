@@ -1,5 +1,7 @@
 import { ChevronLeft, Menu } from "lucide-react";
 import { Breadcrumb } from "./Breadcrumb";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../features/auth/AuthContext";
 export function Navbar({
   current,
   collapsed,
@@ -13,6 +15,7 @@ export function Navbar({
   onToggle: () => void;
   onOpen: () => void;
 }) {
+  const { user, logout } = useAuth();
   return (
     <div className="topbar">
       <button
@@ -35,10 +38,28 @@ export function Navbar({
       </button>
       <Breadcrumb current={current} />
       <div className="top-right">
-        <span className="top-label">Sistema de gestión</span>
-        <div className="avatar light" aria-hidden="true">
-          F
-        </div>
+        <details className="account-menu">
+          <summary>
+            <span className="top-label">
+              {user?.firstName} {user?.lastName}
+            </span>
+            <span className="avatar light" aria-hidden="true">
+              {user?.firstName?.charAt(0)}
+            </span>
+          </summary>
+          <div className="account-panel">
+            <strong>
+              {user?.firstName} {user?.lastName}
+            </strong>
+            <p className="caption">
+              {user?.roles.map((item) => item.role.name).join(", ")}
+            </p>
+            <Link to="/perfil">Mi perfil y contraseña</Link>
+            <button onClick={() => void logout().catch(() => undefined)}>
+              Cerrar sesión
+            </button>
+          </div>
+        </details>
       </div>
     </div>
   );

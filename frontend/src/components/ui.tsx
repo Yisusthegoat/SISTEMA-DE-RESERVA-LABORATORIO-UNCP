@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import { X } from "lucide-react";
 import type {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
@@ -173,11 +174,13 @@ export function Modal({
   title,
   onClose,
   children,
+  size = "md",
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -197,17 +200,20 @@ export function Modal({
   return (
     <dialog
       ref={dialogRef}
+      className={`modal modal-${size}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      <h2 id={titleId}>{title}</h2>
-      {children}
-      <Button variant="outline" onClick={onClose} autoFocus>
-        Cerrar
-      </Button>
+      <div className="modal-header">
+        <h2 id={titleId}>{title}</h2>
+        <Button variant="ghost" aria-label="Cerrar diálogo" onClick={onClose}>
+          <X size={20} aria-hidden="true" />
+        </Button>
+      </div>
+      <div className="modal-body">{children}</div>
     </dialog>
   );
 }
@@ -216,18 +222,27 @@ export function ConfirmDialog({
   title,
   onClose,
   onConfirm,
+  message = "¿Desea continuar?",
+  pending = false,
+  confirmLabel = "Confirmar",
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   onConfirm: () => void;
+  message?: string;
+  pending?: boolean;
+  confirmLabel?: string;
 }) {
   return (
-    <Modal open={open} title={title} onClose={onClose}>
-      <p>¿Desea continuar?</p>
-      <Button variant="danger" onClick={onConfirm}>
-        Confirmar
-      </Button>{" "}
+    <Modal open={open} title={title} size="sm" onClose={() => { if (!pending) onClose(); }}>
+      <p>{message}</p>
+      <div className="modal-footer">
+        <Button variant="outline" disabled={pending} onClick={onClose}>Cancelar</Button>
+        <Button disabled={pending} onClick={onConfirm}>
+          {pending ? "Guardando..." : confirmLabel}
+        </Button>
+      </div>
     </Modal>
   );
 }

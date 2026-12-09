@@ -2,6 +2,12 @@
 
 Proyecto académico de Desarrollo de Aplicación Web de la Universidad Nacional del Centro del Perú. Integrantes: Huayta Hinojosa Henry Hans y Ñahuinripa Zamudio Jesús Antonio.
 
+**Estado de avance:** la rama de frontend contiene trabajo local en curso para autenticación y administración de usuarios, roles y permisos. Se amplió el modal compartido y se agregó búsqueda y confirmación a la asignación de permisos. Los módulos de laboratorios, inventario, reservas, préstamos, devoluciones y reportes aún no están implementados; no se ha completado la integración final ni la verificación con PostgreSQL. Antes de continuar, conserve los cambios locales y revise el stash existente sin aplicarlo automáticamente.
+
+**Continuación pendiente:** se agregaron interfaces preliminares de laboratorios y reservas y un dashboard que solicita indicadores a la API. Sus endpoints todavía no existen en backend; los contratos planteados son `/laboratories`, `/laboratories/:id/schedules`, `/laboratories/:id/availability`, `/reservations`, `/reservations/:id/{approve,reject,cancel,finish}` y `/dashboard`. No se han ejecutado verificaciones de estos cambios. Faltan los demás módulos, los servicios correspondientes, migraciones e integración entre ramas.
+
+**Avance posterior:** se añadieron interfaces iniciales para equipos, componentes, movimientos de inventario, préstamos, devoluciones, reportes y auditoría. Sus contratos propuestos están en [CONTRATOS-API.md](CONTRATOS-API.md). Ninguno de estos endpoints de negocio existe todavía en el backend; también faltan las entidades, migraciones, reglas transaccionales, seed y Swagger. Las interfaces requieren completar y revisar sus flujos, filtros, validaciones, notificaciones y permisos antes de considerarlas terminadas. No se ejecutaron pruebas ni compilación para este avance.
+
 La plataforma busca facilitar la gestión de laboratorios, equipos y componentes, sus reservas, préstamos y devoluciones. El backend incluye autenticación y gestión inicial de usuarios, roles y permisos; los módulos de recursos y operaciones quedan pendientes. Los datos de la pantalla principal son ejemplos.
 
 ## Arquitectura
