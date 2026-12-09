@@ -57,3 +57,23 @@ export const openapi = {
     '/api/permissions': { get: op({ summary: 'Listar permisos', permission: 'permissions.read', result: array(ref('Permission')), errors: ['401','403','500'] }) },
   },
 };
+
+// Contratos operativos; los permisos se aplican también en los middlewares y servicios.
+Object.assign(openapi.paths, {
+  '/api/laboratories': { get: op({summary:'Listar laboratorios',permission:'laboratories.read',result:object({items:array(object({})),total:{type:'integer'},page:{type:'integer'},limit:{type:'integer'}})}), post: op({summary:'Registrar laboratorio',permission:'laboratories.manage',status:'201',request:object({},[]),result:object({})}) },
+  '/api/laboratories/{id}': { patch: op({summary:'Actualizar laboratorio',permission:'laboratories.manage',params:[id],request:object({}),result:object({})}) },
+  '/api/laboratories/{id}/schedules': { put: op({summary:'Actualizar horarios',permission:'laboratories.manage',params:[id],request:object({schedules:array(object({weekday:{type:'integer'},startTime:str,endTime:str}))},['schedules']),result:object({})}) },
+  '/api/laboratories/{id}/availability': { get: op({summary:'Consultar disponibilidad en hora de Lima',permission:'laboratories.read',params:[id,{name:'date',in:'query',required:true,schema:{type:'string',format:'date'}}],result:object({date:str,intervals:array(object({startTime:str,endTime:str}))})}) },
+  '/api/reservations': { get: op({summary:'Listar reservas propias o autorizadas',permission:'reservations.read_own o reservations.read_all',result:object({})}),post:op({summary:'Solicitar reserva',permission:'reservations.create',status:'201',request:object({}),result:object({})}) },
+  ...Object.fromEntries(['approve','reject','cancel','finish'].map(action => [`/api/reservations/{id}/${action}`,{post:op({summary:`Transición de reserva: ${action}`,permission:'permiso de transición y propiedad cuando corresponda',params:[id],result:object({})})}])),
+  ...Object.fromEntries(['equipment','components'].map(resource => [`/api/${resource}`,{get:op({summary:`Listar ${resource}`,permission:`${resource}.read`,result:object({})}),post:op({summary:`Registrar ${resource}`,permission:`${resource}.manage`,status:'201',request:object({}),result:object({})})}])),
+  ...Object.fromEntries(['equipment','components'].map(resource => [`/api/${resource}/{id}`,{patch:op({summary:`Actualizar ${resource}`,permission:`${resource}.manage`,params:[id],request:object({}),result:object({})})}])),
+  '/api/inventory/movements': { get:op({summary:'Listar movimientos',permission:'components.manage',result:object({})}),post:op({summary:'Registrar movimiento',permission:'components.manage',status:'201',request:object({}),result:object({})}) },
+  '/api/loans': {get:op({summary:'Listar préstamos autorizados',permission:'loans.read_own o loans.read_all',result:object({})}),post:op({summary:'Solicitar préstamo',permission:'loans.create',status:'201',request:object({}),result:object({})})},
+  ...Object.fromEntries(['approve','reject','deliver','cancel','returns'].map(action=>[`/api/loans/{id}/${action}`,{post:op({summary:`Operación de préstamo: ${action}`,permission:'permiso de operación y propiedad cuando corresponda',params:[id],request:object({}),result:object({})})}])),
+  '/api/dashboard': {get:op({summary:'Indicadores autorizados',permission:'dashboard.read',result:object({})})},
+  '/api/returns': {get:op({summary:'Historial de devoluciones',permission:'returns.register',result:object({})})},
+  '/api/reports/{type}': {get:op({summary:'Consultar reporte',permission:'reports.read',result:object({})})},
+  '/api/reports/{type}/csv': {get:op({summary:'Exportar reporte CSV',permission:'reports.read',result:{type:'string'}})},
+  '/api/audit': {get:op({summary:'Consultar auditoría',permission:'audit.read',result:object({})})},
+});

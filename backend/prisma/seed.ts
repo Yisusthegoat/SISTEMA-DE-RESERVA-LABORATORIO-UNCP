@@ -27,5 +27,8 @@ async function main() {
     const role = await prisma.role.findUniqueOrThrow({ where: { code: demo.role } });
     await prisma.user.create({ data: { firstName: demo.firstName, lastName: demo.lastName, email: demo.email, passwordHash: await hashPassword(demo.password), roles: { create: { roleId: role.id } } } });
   }
+  const laboratory = await prisma.laboratory.upsert({ where: { code: 'DEMO-LAB-01' }, update: {}, create: { code: 'DEMO-LAB-01', name: 'Laboratorio de demostración', location: 'Ubicación sintética', capacity: 30, responsible: 'Responsable de demostración', schedules: { create: [1,2,3,4,5].map(weekday => ({ weekday, startTime: '08:00', endTime: '17:00' })) } } });
+  await prisma.equipment.upsert({ where: { code: 'DEMO-EQ-01' }, update: {}, create: { code: 'DEMO-EQ-01', name: 'Equipo de demostración', category: 'Cómputo', laboratoryId: laboratory.id } });
+  await prisma.electronicComponent.upsert({ where: { code: 'DEMO-COMP-01' }, update: {}, create: { code: 'DEMO-COMP-01', name: 'Placa de demostración', category: 'Electrónica', unit: 'unidad', minimumStock: 2 } });
 }
 main().then(() => console.info('Seed completado')).catch(error => { console.error(error); process.exitCode = 1; }).finally(() => prisma.$disconnect());

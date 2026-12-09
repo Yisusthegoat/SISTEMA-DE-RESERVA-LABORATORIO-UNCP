@@ -2,6 +2,8 @@
 
 Proyecto académico de Desarrollo de Aplicación Web de la Universidad Nacional del Centro del Perú. Integrantes: Huayta Hinojosa Henry Hans y Ñahuinripa Zamudio Jesús Antonio.
 
+**Avance backend sin verificar:** se agregó una migración y código inicial para laboratorios, reservas, recursos, inventario, préstamos, devoluciones, dashboard, reportes y auditoría. No se generó Prisma Client ni se aplicó la migración. Antes de usarlo, revise los contratos de la rama frontend, el SQL, las restricciones y los flujos de concurrencia; ejecute las comprobaciones en una base de pruebas aislada. Faltan documentación OpenAPI detallada, seed de operaciones históricas coherentes y completar filtros y reportes de utilización. El código no ha sido compilado ni probado.
+
 La plataforma busca facilitar la gestión de laboratorios, equipos y componentes, sus reservas, préstamos y devoluciones. El backend incluye autenticación y gestión inicial de usuarios, roles y permisos; los módulos de recursos y operaciones quedan pendientes. Los datos de la pantalla principal son ejemplos.
 
 ## Arquitectura

@@ -4,7 +4,7 @@ export const permissionCodes = [
   'equipment.read','equipment.manage','components.read','components.manage','reservations.read_own',
   'reservations.read_all','reservations.create','reservations.cancel_own','reservations.approve','reservations.reject',
   'loans.read_own','loans.read_all','loans.create','loans.cancel_own','loans.approve','loans.reject','loans.deliver',
-  'returns.register','reports.read',
+  'returns.register','reports.read','audit.read',
 ] as const;
 export type PermissionCode = typeof permissionCodes[number];
 export const rolePermissions: Record<string, readonly PermissionCode[]> = {
