@@ -10,3 +10,5 @@ coverage/
 tmp/
 frontend/src/generated/
 backend/src/generated/
+
+.vite/
