@@ -19,6 +19,16 @@ model User {
   updatedAt DateTime @updatedAt
   roles UserRole[]
   sessions RefreshSession[]
+  reservations Reservation[]
+  evaluatedReservations Reservation[] @relation("ReservationEvaluator")
+  reservationEvents ReservationHistory[]
+  loans Loan[]
+  evaluatedLoans Loan[] @relation("LoanEvaluator")
+  deliveredLoans Loan[] @relation("LoanDeliverer")
+  loanEvents LoanHistory[]
+  movements InventoryMovement[]
+  returns Return[]
+  auditEvents AuditLog[]
 }
 
 model Role {
@@ -70,4 +80,238 @@ model RefreshSession {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, revokedAt])
   @@index([expiresAt])
+}
+
+enum LaboratoryStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+}
+enum EquipmentStatus {
+  AVAILABLE
+  COMMITTED
+  LOANED
+  MAINTENANCE
+  OUT_OF_SERVICE
+}
+enum ReservationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  FINISHED
+}
+enum LoanStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DELIVERED
+  PARTIALLY_RETURNED
+  RETURNED
+  CANCELLED
+}
+enum MovementType {
+  IN
+  OUT
+  ADJUSTMENT
+  LOAN_COMMIT
+  LOAN_RELEASE
+  LOAN_DELIVERY
+  RETURN_GOOD
+  RETURN_DAMAGED
+  RETURN_MISSING
+}
+
+model Laboratory {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  description String @default("")
+  location String
+  capacity Int
+  responsible String
+  status LaboratoryStatus @default(ACTIVE)
+  observations String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  schedules LaboratorySchedule[]
+  equipment Equipment[]
+  reservations Reservation[]
+}
+model LaboratorySchedule {
+  id String @id @default(uuid()) @db.Uuid
+  laboratoryId String @db.Uuid
+  weekday Int
+  startTime String @db.VarChar(5)
+  endTime String @db.VarChar(5)
+  laboratory Laboratory @relation(fields: [laboratoryId], references: [id], onDelete: Cascade)
+  @@index([laboratoryId, weekday])
+}
+model Equipment {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  assetCode String? @unique
+  name String
+  category String
+  brand String @default("")
+  model String @default("")
+  serialNumber String? @unique
+  laboratoryId String? @db.Uuid
+  status EquipmentStatus @default(AVAILABLE)
+  condition String @default("")
+  observations String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  laboratory Laboratory? @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  loanDetails LoanDetail[]
+  @@index([laboratoryId, status])
+}
+model ElectronicComponent {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  name String
+  category String
+  description String @default("")
+  unit String
+  totalStock Int @default(0)
+  availableStock Int @default(0)
+  committedStock Int @default(0)
+  minimumStock Int @default(0)
+  location String @default("")
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  movements InventoryMovement[]
+  loanDetails LoanDetail[]
+}
+model InventoryMovement {
+  id String @id @default(uuid()) @db.Uuid
+  componentId String @db.Uuid
+  actorId String @db.Uuid
+  type MovementType
+  quantity Int
+  reason String
+  referenceId String? @db.Uuid
+  createdAt DateTime @default(now())
+  component ElectronicComponent @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([componentId, createdAt])
+}
+model Reservation {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  laboratoryId String @db.Uuid
+  requesterId String @db.Uuid
+  startsAt DateTime
+  endsAt DateTime
+  purpose String
+  participants Int
+  observations String @default("")
+  status ReservationStatus @default(PENDING)
+  rejectionReason String?
+  evaluatedById String? @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  laboratory Laboratory @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  requester User @relation(fields: [requesterId], references: [id], onDelete: Restrict)
+  evaluatedBy User? @relation("ReservationEvaluator", fields: [evaluatedById], references: [id], onDelete: Restrict)
+  history ReservationHistory[]
+  @@index([laboratoryId, startsAt, endsAt])
+  @@index([requesterId, createdAt])
+}
+model ReservationHistory {
+  id String @id @default(uuid()) @db.Uuid
+  reservationId String @db.Uuid
+  actorId String @db.Uuid
+  status ReservationStatus
+  note String @default("")
+  createdAt DateTime @default(now())
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([reservationId, createdAt])
+}
+model Loan {
+  id String @id @default(uuid()) @db.Uuid
+  code String @unique
+  requesterId String @db.Uuid
+  purpose String
+  dueAt DateTime
+  observations String @default("")
+  status LoanStatus @default(PENDING)
+  rejectionReason String?
+  evaluatedById String? @db.Uuid
+  deliveredById String? @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  requester User @relation(fields: [requesterId], references: [id], onDelete: Restrict)
+  evaluatedBy User? @relation("LoanEvaluator", fields: [evaluatedById], references: [id], onDelete: Restrict)
+  deliveredBy User? @relation("LoanDeliverer", fields: [deliveredById], references: [id], onDelete: Restrict)
+  details LoanDetail[]
+  history LoanHistory[]
+  returns Return[]
+  @@index([requesterId, createdAt])
+  @@index([status, dueAt])
+}
+model LoanDetail {
+  id String @id @default(uuid()) @db.Uuid
+  loanId String @db.Uuid
+  equipmentId String? @db.Uuid
+  componentId String? @db.Uuid
+  requested Int
+  approved Int @default(0)
+  delivered Int @default(0)
+  returned Int @default(0)
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  equipment Equipment? @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  component ElectronicComponent? @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  returnDetails ReturnDetail[]
+  @@unique([loanId, equipmentId])
+  @@unique([loanId, componentId])
+  @@index([equipmentId])
+  @@index([componentId])
+}
+model LoanHistory {
+  id String @id @default(uuid()) @db.Uuid
+  loanId String @db.Uuid
+  actorId String @db.Uuid
+  status LoanStatus
+  note String @default("")
+  createdAt DateTime @default(now())
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([loanId, createdAt])
+}
+model Return {
+  id String @id @default(uuid()) @db.Uuid
+  loanId String @db.Uuid
+  actorId String @db.Uuid
+  createdAt DateTime @default(now())
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  details ReturnDetail[]
+  @@index([loanId, createdAt])
+}
+model ReturnDetail {
+  id String @id @default(uuid()) @db.Uuid
+  returnId String @db.Uuid
+  loanDetailId String @db.Uuid
+  good Int @default(0)
+  damaged Int @default(0)
+  missing Int @default(0)
+  observations String @default("")
+  return Return @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  loanDetail LoanDetail @relation(fields: [loanDetailId], references: [id], onDelete: Restrict)
+  @@unique([returnId, loanDetailId])
+}
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+  actorId String? @db.Uuid
+  action String
+  entity String
+  entityId String
+  description String @default("")
+  createdAt DateTime @default(now())
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  @@index([entity, entityId])
+  @@index([createdAt])
 }
