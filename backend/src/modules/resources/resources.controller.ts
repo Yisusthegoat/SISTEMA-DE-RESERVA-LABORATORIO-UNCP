@@ -1,0 +1,11 @@
+import type { RequestHandler } from 'express';
+import * as s from './resources.service.js';
+import * as v from './resources.validators.js';
+export const listEquipment: RequestHandler = async (req,res) => { res.json(await s.listEquipment(v.list.parse(req.query))); };
+export const listComponents: RequestHandler = async (req,res) => { res.json(await s.listComponents(v.list.parse(req.query))); };
+export const createEquipment: RequestHandler = async (req,res) => { res.status(201).json(await s.saveEquipment(res.locals.auth.id,undefined,v.equipment.parse(req.body))); };
+export const updateEquipment: RequestHandler = async (req,res) => { res.json(await s.saveEquipment(res.locals.auth.id,v.id.parse(req.params.id),v.equipment.parse(req.body))); };
+export const createComponent: RequestHandler = async (req,res) => { res.status(201).json(await s.saveComponent(res.locals.auth.id,undefined,v.component.parse(req.body))); };
+export const updateComponent: RequestHandler = async (req,res) => { res.json(await s.saveComponent(res.locals.auth.id,v.id.parse(req.params.id),v.component.parse(req.body))); };
+export const listMovements: RequestHandler = async (req,res) => { res.json(await s.listMovements(v.list.parse(req.query))); };
+export const move: RequestHandler = async (req,res) => { res.status(201).json(await s.move(res.locals.auth.id,v.movement.parse(req.body))); };

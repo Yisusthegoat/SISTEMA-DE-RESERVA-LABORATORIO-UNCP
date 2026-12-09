@@ -1,0 +1,7 @@
+import { z } from 'zod';
+export const id = z.uuid();
+export const list = z.object({ search: z.string().max(100).default(''), status: z.string().max(30).default(''), type: z.string().max(30).default(''), page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(10) });
+const optionalText = z.string().trim().max(200).nullable().transform(value => value || null);
+export const equipment = z.object({ code: z.string().trim().min(1).max(50), assetCode: optionalText, name: z.string().trim().min(1).max(100), category: z.string().trim().min(1).max(100), brand: z.string().max(200), model: z.string().max(200), serialNumber: optionalText, laboratoryId: z.uuid().nullable(), status: z.enum(['AVAILABLE','COMMITTED','LOANED','MAINTENANCE','OUT_OF_SERVICE']), condition: z.string().max(200), observations: z.string().max(1000) }).strict();
+export const component = z.object({ code: z.string().trim().min(1).max(50), name: z.string().trim().min(1).max(100), category: z.string().trim().min(1).max(100), description: z.string().max(500), unit: z.string().trim().min(1).max(50), minimumStock: z.number().int().min(0), location: z.string().max(200), isActive: z.boolean() }).strict();
+export const movement = z.object({ componentId: z.uuid(), type: z.enum(['IN','OUT','ADJUSTMENT']), quantity: z.number().int().refine(n => n !== 0), reason: z.string().trim().min(1).max(500) }).strict().refine(v => v.type === 'ADJUSTMENT' || v.quantity > 0, { message: 'Cantidad inválida' });
